@@ -1,0 +1,113 @@
+---
+import { siteConfig } from '../config';
+
+const currentPath = Astro.url.pathname;
+const base = import.meta.env.BASE_URL;
+const isHomepage = currentPath === base || currentPath === base.slice(0, -1);
+
+const getNavHref = (href: string) => {
+  if (href.startsWith('#')) {
+    return isHomepage ? href : `${base}${href}`;
+  }
+  return href;
+};
+---
+
+<nav class="sticky top-0 z-40 border-b border-[var(--color-border-subtle)] bg-[color:var(--color-bg)]/80 backdrop-blur">
+  <div class="container flex items-center justify-between h-16">
+    <a href={base} class="text-sm font-semibold tracking-[0.2em] uppercase text-[var(--color-text)]">
+      {siteConfig.author.name}
+    </a>
+
+    <!-- Desktop navigation -->
+    <div class="hidden md:flex items-center gap-6 text-sm font-semibold tracking-[0.14em] text-[var(--color-text-secondary)]">
+      {siteConfig.nav.map((item) => {
+        const needsReload = !isHomepage && item.href.startsWith('#');
+        return (
+          <a
+            href={getNavHref(item.href)}
+            class="transition-colors hover:text-[var(--color-text)]"
+            {...(needsReload && { 'data-nav-reload': getNavHref(item.href) })}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </div>
+
+    <!-- Mobile hamburger button -->
+    <button
+      id="menu-toggle"
+      class="md:hidden p-2 text-[var(--color-text)]"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+    >
+      <svg id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg id="menu-icon-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-6 w-6 hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu panel -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[var(--color-border-subtle)] bg-[var(--color-bg)]">
+    <div class="container py-4 flex flex-col gap-4 text-sm font-semibold tracking-[0.14em] text-[var(--color-text-secondary)]">
+      {siteConfig.nav.map((item) => {
+        const needsReload = !isHomepage && item.href.startsWith('#');
+        return (
+          <a
+            href={getNavHref(item.href)}
+            class="py-2 transition-colors hover:text-[var(--color-text)]"
+            {...(needsReload && { 'data-nav-reload': getNavHref(item.href) })}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</nav>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = menu?.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    iconOpen?.classList.toggle('hidden', isOpen);
+    iconClose?.classList.toggle('hidden', !isOpen);
+  });
+
+  // Close menu when clicking a link
+  menu?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      menu.classList.add('hidden');
+      toggle?.setAttribute('aria-expanded', 'false');
+      iconOpen?.classList.remove('hidden');
+      iconClose?.classList.add('hidden');
+    });
+  });
+
+  // Force full navigation for anchor links that need to go to homepage
+  // Using capture phase to intercept before View Transitions
+  if (!(window as any).__navReloadListenerAdded) {
+    (window as any).__navReloadListenerAdded = true;
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest('a[data-nav-reload]');
+      if (link) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const target = link.getAttribute('data-nav-reload');
+        if (target) {
+          window.location.assign(target);
+        }
+      }
+    }, { capture: true });
+  }
+</script>

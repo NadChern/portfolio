@@ -1,0 +1,82 @@
+---
+interface PortfolioItem {
+  title: string;
+  subtitle: string;
+  description: string;
+  stack: string[];
+  image: string;
+  links?: {
+    github?: string;
+    doc?: string;
+  };
+}
+
+interface Props {
+  portfolio: {
+    heading: string;
+    items: PortfolioItem[];
+  };
+  withBase: (path: string) => string;
+}
+
+const { portfolio, withBase } = Astro.props;
+---
+
+<section id="portfolio" class="container relative border-t border-[var(--color-border-subtle)] py-16">
+  <div>
+    <h2 class="text-3xl text-[var(--color-text)] md:text-4xl" style="font-family: var(--font-heading);">
+      {portfolio.heading}
+    </h2>
+  </div>
+  <div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+    {portfolio.items.map((project) => (
+      <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] shadow-[var(--shadow-sm)] transition-transform hover:-translate-y-1">
+        <div class="aspect-[3/2] overflow-hidden">
+          <img src={withBase(project.image)} alt={project.title} class="h-full w-full object-cover" />
+        </div>
+        <div class="flex flex-1 flex-col gap-4 p-5">
+          <div>
+            <h3 class="text-lg font-semibold text-[var(--color-text)]" style="font-family: var(--font-heading);">
+              {project.title}
+            </h3>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+              {project.subtitle}
+            </p>
+          </div>
+          <p class="text-sm text-[var(--color-text-secondary)]">{project.description}</p>
+          <div class="flex flex-wrap gap-2">
+            {project.stack.map((tech) => (
+              <span class="rounded-full bg-[var(--color-bg-secondary)] px-3 py-1 text-xs font-semibold text-[var(--color-text)]">
+                {tech}
+              </span>
+            ))}
+          </div>
+          {project.links && (
+            <div class="mt-auto flex flex-wrap gap-3 text-sm font-semibold">
+              {project.links.github && (
+                <a
+                  href={project.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
+                >
+                  GitHub
+                </a>
+              )}
+              {project.links.doc && (
+                <a
+                  href={project.links.doc}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
+                >
+                  Docs
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

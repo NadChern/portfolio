@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import { siteConfig } from '../config';
+
+const landing = await getCollection('landing');
+const footerEntry = landing.find((entry) => entry.data.section === 'footer');
+type FooterData = Extract<(typeof landing)[number]['data'], { section: 'footer' }>;
+const footer = footerEntry?.data as FooterData | undefined;
+
+const heading = footer?.heading ?? 'Contact';
+const email = footer?.email ?? siteConfig.author.email;
+const socials: Array<{ label: string; url: string }> = footer?.socials ?? [
+  { label: 'GitHub', url: siteConfig.social.github },
+  { label: 'LinkedIn', url: siteConfig.social.linkedin },
+].filter((item) => item.url);
+---
+
+<footer id="contact" class="border-t border-[var(--color-border)] bg-[color:var(--color-bg-secondary)]">
+  <div class="container flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--color-text-muted)]">
+        {heading}
+      </p>
+      <a
+        href={`mailto:${email}`}
+        class="mt-2 block text-lg font-semibold text-[var(--color-text)] transition-colors hover:text-[var(--color-accent)]"
+      >
+        {email}
+      </a>
+      <p class="mt-2 text-sm text-[var(--color-text-secondary)]">
+        {siteConfig.author.location}
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-4 text-sm font-semibold text-[var(--color-text-secondary)]">
+      {socials.map((social) => (
+        <a
+          href={social.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-full border border-[var(--color-border)] px-4 py-2 transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+        >
+          {social.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</footer>
