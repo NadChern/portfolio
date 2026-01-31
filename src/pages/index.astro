@@ -6,6 +6,7 @@ import HeroSection from '../components/landing/HeroSection.astro';
 import AboutSection from '../components/landing/AboutSection.astro';
 import ExperienceSection from '../components/landing/ExperienceSection.astro';
 import EducationSection from '../components/landing/EducationSection.astro';
+import CertificationsSection from '../components/landing/CertificationsSection.astro';
 import PortfolioSection from '../components/landing/PortfolioSection.astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../config';
@@ -15,9 +16,10 @@ const heroEntry = landing.find((entry) => entry.data.section === 'hero');
 const aboutEntry = landing.find((entry) => entry.data.section === 'about');
 const experienceEntry = landing.find((entry) => entry.data.section === 'experience');
 const educationEntry = landing.find((entry) => entry.data.section === 'education');
+const certificationsEntry = landing.find((entry) => entry.data.section === 'certifications');
 const portfolioEntry = landing.find((entry) => entry.data.section === 'portfolio');
 
-if (!heroEntry || !aboutEntry || !experienceEntry || !educationEntry || !portfolioEntry) {
+if (!heroEntry || !aboutEntry || !experienceEntry || !educationEntry || !certificationsEntry || !portfolioEntry) {
   throw new Error('Missing landing content.');
 }
 
@@ -27,6 +29,7 @@ const hero = heroEntry.data as Extract<typeof heroEntry.data, { section: 'hero' 
 const about = aboutEntry.data as Extract<typeof aboutEntry.data, { section: 'about' }>;
 const experience = experienceEntry.data as Extract<typeof experienceEntry.data, { section: 'experience' }>;
 const education = educationEntry.data as Extract<typeof educationEntry.data, { section: 'education' }>;
+const certifications = certificationsEntry.data as Extract<typeof certificationsEntry.data, { section: 'certifications' }>;
 const portfolio = portfolioEntry.data as Extract<typeof portfolioEntry.data, { section: 'portfolio' }>;
 const base = import.meta.env.BASE_URL;
 const withBase = (path: string) => (path.startsWith('http') ? path : `${base}${path.replace(/^\//, '')}`);
@@ -54,6 +57,7 @@ const withBase = (path: string) => (path.startsWith('http') ? path : `${base}${p
     <AboutSection about={about} AboutContent={AboutContent} />
     <ExperienceSection experience={experience} />
     <EducationSection education={education} />
+    <CertificationsSection certifications={certifications} />
     <PortfolioSection portfolio={portfolio} withBase={withBase} />
   </main>
 </BaseLayout>

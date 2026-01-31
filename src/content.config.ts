@@ -48,6 +48,17 @@ const landingCollection = defineCollection({
       })),
     }),
     z.object({
+      section: z.literal('certifications'),
+      heading: z.string(),
+      items: z.array(z.object({
+        name: z.string(),
+        issuer: z.string(),
+        start: z.string().optional(),
+        end: z.string().optional(),
+        bullets: z.array(z.string()).optional(),
+      })),
+    }),
+    z.object({
       section: z.literal('portfolio'),
       heading: z.string(),
       items: z.array(z.object({

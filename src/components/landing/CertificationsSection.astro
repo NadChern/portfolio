@@ -1,0 +1,74 @@
+---
+interface Props {
+  certifications: {
+    heading: string;
+    items: Array<{
+      name: string;
+      issuer: string;
+      start?: string;
+      end?: string;
+      bullets?: string[];
+    }>;
+  };
+}
+
+const { certifications } = Astro.props;
+
+function formatDates(start?: string, end?: string): string | null {
+  if (!start) return null;
+  if (!end) return start;
+  return `${start} - ${end}`;
+}
+---
+
+<section id="certifications" class="container relative py-16">
+  <div class="flex items-end justify-between gap-6">
+    <div>
+      <h2 class="text-3xl text-[var(--color-text)] md:text-4xl" style="font-family: var(--font-heading);">
+        {certifications.heading}
+      </h2>
+    </div>
+    <span class="hidden text-sm text-[var(--color-text-muted)] md:block">{certifications.items.length} {certifications.items.length === 1 ? 'certificate' : 'certificates'}</span>
+  </div>
+  <div class="relative mt-10">
+    <!-- Vertical timeline line -->
+    <div class="absolute left-3 top-0 bottom-0 w-0.5 bg-[var(--color-border)]" />
+
+    <div class="space-y-8">
+      {certifications.items.map((item) => {
+        const dateStr = formatDates(item.start, item.end);
+        return (
+          <div class="relative pl-10">
+            <!-- Timeline dot -->
+            <div class="absolute left-0 top-6 h-6 w-6 rounded-full border-4 border-[var(--color-bg)] bg-[var(--color-accent)]" />
+
+            <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-6 shadow-[var(--shadow-sm)]">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-xl font-semibold text-[var(--color-text)]" style="font-family: var(--font-heading);">
+                    {item.name}
+                  </h3>
+                  <p class="text-sm text-[var(--color-text-secondary)]">
+                    {item.issuer}
+                  </p>
+                </div>
+                {dateStr && (
+                  <span class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                    {dateStr}
+                  </span>
+                )}
+              </div>
+              {item.bullets && item.bullets.length > 0 && (
+                <ul class="mt-4 list-disc space-y-2 pl-4 text-sm text-[var(--color-text-secondary)]">
+                  {item.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
